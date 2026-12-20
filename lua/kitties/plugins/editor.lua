@@ -8,9 +8,21 @@ return {
             "nvim-lua/plenary.nvim",
             {
                 "nvim-telescope/telescope-fzf-native.nvim",
-                build = platform.is_windows
-                    and "cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release --target install"
-                    or "make",
+                build = platform.is_windows and function(plugin)
+                    local configure = { "cmake", "-S", ".", "-B", "build", "-DCMAKE_BUILD_TYPE=Release" }
+                    if vim.fn.executable("mingw32-make") == 1 then
+                        vim.list_extend(configure, { "-G", "MinGW Makefiles" })
+                    end
+                    for _, cmd in ipairs({
+                        configure,
+                        { "cmake", "--build", "build", "--config", "Release", "--target", "install" },
+                    }) do
+                        local result = vim.system(cmd, { cwd = plugin.dir, text = true }):wait()
+                        if result.code ~= 0 then
+                            error("telescope-fzf-native build failed:\n" .. (result.stderr or "") .. (result.stdout or ""))
+                        end
+                    end
+                end or "make",
             },
         },
         config = function()
