@@ -49,4 +49,8 @@ vim.filetype.add({
 })
 
 -- plugins
+-- Compatibility for plugins still using the deprecated Neovim 0.14 API.
+if vim.nonnil then
+    vim.F.if_nil = vim.nonnil
+end
 require("kitties.lazy")
