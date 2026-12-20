@@ -24,6 +24,21 @@ return {
                     { buffer = bufnr, desc = "Code action" })
             end)
 
+            -- Configure servers before Mason automatically enables them.
+            vim.lsp.config("lua_ls", {
+                settings = {
+                    Lua = {
+                        runtime = { version = "LuaJIT" },
+                        workspace = { checkThirdParty = false },
+                        diagnostics = { globals = { "vim" } },
+                    },
+                },
+            })
+
+            vim.lsp.config("clangd", {
+                cmd = { "clangd", "--background-index", "--clang-tidy", "--header-insertion=never" },
+            })
+
             require("mason").setup()
             require("mason-lspconfig").setup({
                 ensure_installed = {
@@ -32,38 +47,7 @@ return {
                     "clangd",     -- C++
                     "ols",        -- Odin
                     "glsl_analyzer", -- GLSL
-                },
-                handlers = {
-                    function(server)
-                        require("lspconfig")[server].setup({})
-                    end,
-
-                    -- Lua: suppress "undefined global vim" noise
-                    lua_ls = function()
-                        require("lspconfig").lua_ls.setup({
-                            settings = {
-                                Lua = {
-                                    runtime = { version = "LuaJIT" },
-                                    workspace = { checkThirdParty = false },
-                                    diagnostics = { globals = { "vim" } },
-                                },
-                            },
-                        })
-                    end,
-
-                    -- C#: point at your .sln if needed
-                    omnisharp = function()
-                        require("lspconfig").omnisharp.setup({
-                            -- cmd = { "omnisharp" },  -- mason handles this
-                            -- root_dir = ... ,  -- auto-finds .sln
-                        })
-                    end,
-                    cpp = function()
-                        require("lspconfig").clangd.setup({
-                            cmd = { "clangd", "--background-index", "--clang-tidy", "--header-insertion=never" },
-                        })
-                    end,
-
+                    "slangd",     -- HLSL
                 },
             })
         end,

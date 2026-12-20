@@ -5,7 +5,7 @@ return {
     config = function()
         require("nvim-treesitter.configs").setup({
             ensure_installed = {
-                "c", "cpp", "c_sharp", "lua", "odin", "glsl",
+                "c", "cpp", "c_sharp", "lua", "odin", "glsl", "hlsl",
                 "vim", "vimdoc", "query", "json", "yaml", "markdown",
             },
             sync_install = false,
