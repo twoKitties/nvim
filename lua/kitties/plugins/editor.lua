@@ -65,10 +65,6 @@ return {
         "folke/which-key.nvim",
         event = "VeryLazy",
         opts = {},
-        config = function(_, opts)
-            require("which-key").setup(opts)
-            require("kitties.keyboard").setup_which_key()
-        end,
         keys = {
             {
                 "<leader>?",

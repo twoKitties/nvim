@@ -12,20 +12,18 @@ local function check(condition, message)
 end
 
 local bindings = {
-    { "h", "р", "leftabove vsplit" },
-    { "j", "о", "rightbelow split" },
-    { "k", "л", "leftabove split" },
-    { "l", "д", "rightbelow vsplit" },
+    { "h", "leftabove vsplit" },
+    { "j", "rightbelow split" },
+    { "k", "leftabove split" },
+    { "l", "rightbelow vsplit" },
 }
 local arrows = { "<A-Left>", "<A-Down>", "<A-Up>", "<A-Right>" }
 local cases = {}
 for _, mode in ipairs({ "n", "t" }) do
     for _, binding in ipairs(bindings) do
-        for _, key in ipairs({ binding[1], binding[2] }) do
-            local lhs = "<A-" .. key .. ">"
-            check(vim.fn.maparg(lhs, mode) ~= "", "Missing mapping: " .. mode .. " " .. lhs)
-            cases[#cases + 1] = { mode = mode, key = lhs, split = binding[3] }
-        end
+        local lhs = "<A-" .. binding[1] .. ">"
+        check(vim.fn.maparg(lhs, mode) ~= "", "Missing mapping: " .. mode .. " " .. lhs)
+        cases[#cases + 1] = { mode = mode, key = lhs, split = binding[2] }
     end
     for _, key in ipairs(arrows) do
         check(vim.fn.maparg(key, mode) == "", "Alt+arrow still intercepted: " .. mode .. " " .. key)
@@ -43,7 +41,7 @@ vim.api.nvim_open_term(terminal_buffer, {
 
 local function passthrough(index)
     if not arrows[index] then
-        print("PASS: 16 window-navigation cases and 4 Alt+arrow passthrough cases")
+        print("PASS: 8 window-navigation cases and 4 Alt+arrow passthrough cases")
         vim.cmd("qa!")
         return
     end

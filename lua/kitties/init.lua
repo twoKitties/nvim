@@ -17,8 +17,10 @@ vim.opt.scrolloff = 8
 vim.opt.updatetime = 250
 vim.opt.undofile = true
 
--- Russian ЙЦУКЕН keys act like their English counterparts in Normal/Visual mode.
-vim.opt.langmap = require("kitties.keyboard").langmap
+-- Ctrl+6 toggles Russian input in Insert mode with the OS layout set to English.
+vim.opt.keymap = "russian-jcukenwin"
+vim.opt.iminsert = 0
+vim.opt.imsearch = -1
 
 -- diagnostics
 vim.diagnostic.config({
@@ -30,20 +32,13 @@ vim.diagnostic.config({
 -- keymaps
 vim.keymap.set("n", "<leader>pv", vim.cmd.Ex, { desc = "Open netrw" })
 
--- English/Russian window navigation; leave Alt+arrows to terminal applications.
-for _, binding in ipairs({
-    { "h", "р", "left" },
-    { "j", "о", "down" },
-    { "k", "л", "up" },
-    { "l", "д", "right" },
-}) do
-    local rhs = "<C-w>" .. binding[1]
-    local opts = { desc = "Focus window " .. binding[3], silent = true }
-    for _, key in ipairs({ binding[1], binding[2] }) do
-        local lhs = "<A-" .. key .. ">"
-        vim.keymap.set("n", lhs, rhs, opts)
-        vim.keymap.set("t", lhs, "<C-\\><C-n>" .. rhs, opts)
-    end
+-- Leave Alt+arrows to terminal applications.
+for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
+    local lhs = "<A-" .. key .. ">"
+    local rhs = "<C-w>" .. key
+    local opts = { desc = "Focus window " .. direction, silent = true }
+    vim.keymap.set("n", lhs, rhs, opts)
+    vim.keymap.set("t", lhs, "<C-\\><C-n>" .. rhs, opts)
 end
 
 -- shader filetypes
