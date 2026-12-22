@@ -30,18 +30,20 @@ vim.diagnostic.config({
 -- keymaps
 vim.keymap.set("n", "<leader>pv", vim.cmd.Ex, { desc = "Open netrw" })
 
--- Layout-independent window navigation, including from terminal applications.
-for key, direction in pairs({
-    Left = "h",
-    Down = "j",
-    Up = "k",
-    Right = "l",
+-- English/Russian window navigation; leave Alt+arrows to terminal applications.
+for _, binding in ipairs({
+    { "h", "р", "left" },
+    { "j", "о", "down" },
+    { "k", "л", "up" },
+    { "l", "д", "right" },
 }) do
-    local lhs = "<A-" .. key .. ">"
-    local rhs = "<C-w>" .. direction
-    local opts = { desc = "Focus window " .. key:lower(), silent = true }
-    vim.keymap.set("n", lhs, rhs, opts)
-    vim.keymap.set("t", lhs, "<C-\\><C-n>" .. rhs, opts)
+    local rhs = "<C-w>" .. binding[1]
+    local opts = { desc = "Focus window " .. binding[3], silent = true }
+    for _, key in ipairs({ binding[1], binding[2] }) do
+        local lhs = "<A-" .. key .. ">"
+        vim.keymap.set("n", lhs, rhs, opts)
+        vim.keymap.set("t", lhs, "<C-\\><C-n>" .. rhs, opts)
+    end
 end
 
 -- shader filetypes
