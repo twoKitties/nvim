@@ -47,6 +47,11 @@ return {
     {
         "nvim-neo-tree/neo-tree.nvim",
         branch = "v3.x",
+        opts = {},
+        config = function(_, opts)
+            require("kitties.neotree").guard_cursor_restore()
+            require("neo-tree").setup(opts)
+        end,
         dependencies = {
             "nvim-lua/plenary.nvim",
             "MunifTanjim/nui.nvim",
