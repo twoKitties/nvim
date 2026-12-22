@@ -38,6 +38,20 @@ vim.diagnostic.config({
 -- keymaps
 vim.keymap.set("n", "<leader>pv", vim.cmd.Ex, { desc = "Open netrw" })
 
+-- Layout-independent window navigation, including from terminal applications.
+for key, direction in pairs({
+    Left = "h",
+    Down = "j",
+    Up = "k",
+    Right = "l",
+}) do
+    local lhs = "<A-" .. key .. ">"
+    local rhs = "<C-w>" .. direction
+    local opts = { desc = "Focus window " .. key:lower(), silent = true }
+    vim.keymap.set("n", lhs, rhs, opts)
+    vim.keymap.set("t", lhs, "<C-\\><C-n>" .. rhs, opts)
+end
+
 -- shader filetypes
 vim.filetype.add({
     extension = {
