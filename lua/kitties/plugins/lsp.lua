@@ -24,24 +24,11 @@ return {
                     { buffer = bufnr, desc = "Code action" })
             end)
 
-            -- Configure servers before Mason automatically enables them.
-            vim.lsp.config("lua_ls", {
-                settings = {
-                    Lua = {
-                        runtime = { version = "LuaJIT" },
-                        workspace = { checkThirdParty = false },
-                        diagnostics = { globals = { "vim" } },
-                    },
-                },
-            })
-
-            vim.lsp.config("clangd", {
-                cmd = { "clangd", "--background-index", "--clang-tidy", "--header-insertion=never" },
-            })
-
+            -- Language-specific overrides are loaded automatically from after/lsp/.
             require("mason").setup()
             require("mason-lspconfig").setup({
                 ensure_installed = {
+                    "pyright",    -- Python
                     "lua_ls",
                     "omnisharp",  -- C#
                     "clangd",     -- C++

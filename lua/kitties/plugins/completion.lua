@@ -13,6 +13,16 @@ return {
         local cmp = require("cmp")
         local luasnip = require("luasnip")
 
+        local function select_or_complete(select_item)
+            return cmp.mapping(function()
+                if cmp.visible() then
+                    select_item({ behavior = cmp.SelectBehavior.Select })
+                else
+                    cmp.complete()
+                end
+            end, { "i" })
+        end
+
         cmp.setup({
             snippet = {
                 expand = function(args)
@@ -22,8 +32,8 @@ return {
             mapping = cmp.mapping.preset.insert({
                 ["<C-Space>"] = cmp.mapping.complete(),
                 ["<CR>"] = cmp.mapping.confirm({ select = true }),
-                ["<C-n>"] = cmp.mapping.select_next_item(),
-                ["<C-p>"] = cmp.mapping.select_prev_item(),
+                ["<C-n>"] = select_or_complete(cmp.select_next_item),
+                ["<C-p>"] = select_or_complete(cmp.select_prev_item),
                 ["<C-u>"] = cmp.mapping.scroll_docs(-4),
                 ["<C-d>"] = cmp.mapping.scroll_docs(4),
             }),
