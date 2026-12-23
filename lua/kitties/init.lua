@@ -23,7 +23,7 @@ vim.opt.iminsert = 0
 vim.opt.imsearch = -1
 
 -- Replace the built-in <ru> flag, keeping the rest of Neovim's statusline.
-local layout = [[%{% &buftype != '' ? '' : &iminsert == 1 ? '%#Special#RU%*' : 'EN' %}]]
+local layout = [[%{% &buftype != '' && &buftype != 'terminal' ? '' : &iminsert == 1 ? '%#Special#RU%*' : 'EN' %}]]
 local statusline = vim.o.statusline
 if statusline == "" then
     statusline = "%<%f %h%w%m%r%=%(%k %)%-14.(%l,%c%V%) %P"
@@ -50,6 +50,31 @@ for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) d
 end
 
 local terminal_group = vim.api.nvim_create_augroup("KittiesTerminal", { clear = true })
+-- Terminal mode bypasses 'keymap'. Mirror its printable keys only in the
+-- terminal that selected Russian, keeping the same buffer-local indicator.
+local russian_keys = vim.api.nvim_buf_get_keymap(0, "l")
+local russian_key_desc = "Russian terminal character"
+vim.api.nvim_create_autocmd("TermOpen", {
+    group = terminal_group,
+    callback = function(event)
+        -- Insert-mode Ctrl+6 also changes the default for new buffers.
+        vim.bo[event.buf].iminsert = 0
+    end,
+})
+vim.keymap.set("t", { "<C-6>", "<C-^>" }, function()
+    local enable = vim.bo.iminsert ~= 1
+    for _, key in ipairs(russian_keys) do
+        local mapping = vim.fn.maparg(key.lhs, "t", false, true)
+        if enable and vim.tbl_isempty(mapping) then
+            vim.keymap.set("t", key.lhs, key.rhs, { buf = 0, desc = russian_key_desc })
+        elseif not enable and mapping.desc == russian_key_desc then
+            vim.keymap.del("t", key.lhs, { buf = 0 })
+        end
+    end
+    vim.bo.iminsert = enable and 1 or 0
+    vim.cmd.redrawstatus()
+end, { desc = "Toggle Russian terminal input" })
+
 vim.api.nvim_create_autocmd("TermClose", {
     group = terminal_group,
     callback = function(event)
