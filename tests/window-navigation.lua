@@ -61,9 +61,13 @@ local function run(index)
     vim.cmd("only!")
     local source = vim.api.nvim_get_current_win()
     if not case then
+        -- The preceding case left the terminal in Normal mode. Re-enter by buffer.
+        vim.api.nvim_win_set_buf(source, normal_buffer)
         vim.api.nvim_win_set_buf(source, terminal_buffer)
-        vim.cmd("startinsert")
-        vim.defer_fn(function() passthrough(1) end, 40)
+        vim.defer_fn(function()
+            check(vim.fn.mode() == "t", "Switching buffers did not resume terminal input")
+            passthrough(1)
+        end, 40)
         return
     end
     vim.api.nvim_win_set_buf(source, case.mode == "t" and terminal_buffer or normal_buffer)
@@ -71,16 +75,25 @@ local function run(index)
     local target = vim.api.nvim_get_current_win()
     vim.api.nvim_win_set_buf(target, normal_buffer)
     vim.api.nvim_set_current_win(source)
-    if case.mode == "t" then
-        vim.cmd("startinsert")
-    end
     vim.defer_fn(function()
         check(vim.api.nvim_get_mode().mode == case.mode, "Unexpected initial mode")
         vim.api.nvim_input(case.key)
         vim.defer_fn(function()
             check(vim.api.nvim_get_current_win() == target, "Navigation failed: " .. case.mode .. " " .. case.key)
             check(vim.api.nvim_get_mode().mode == "n", "Navigation did not enter Normal mode")
-            run(index + 1)
+            if case.mode == "n" then
+                run(index + 1)
+                return
+            end
+            vim.api.nvim_set_current_win(source)
+            vim.defer_fn(function()
+                check(vim.fn.mode() == "t", "Returning to the terminal did not resume input")
+                vim.api.nvim_input("<C-\\><C-n>")
+                vim.defer_fn(function()
+                    check(vim.fn.mode() == "n", "Manual Terminal-mode exit was overridden")
+                    run(index + 1)
+                end, 40)
+            end, 40)
         end, 60)
     end, 40)
 end

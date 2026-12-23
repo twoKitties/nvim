@@ -29,6 +29,13 @@ require("lazy").setup(spec, {
 })
 
 local failures = {}
+local function check_layout(expected)
+    local status = vim.api.nvim_eval_statusline(vim.o.statusline, { maxwidth = 100 }).str
+    if not status:find(" " .. expected .. " ", 1, true) or status:find("<ru>", 1, true) then
+        failures[#failures + 1] = "Expected " .. expected .. " in statusline: " .. status
+    end
+end
+
 local cases = {
     { name = "aa, paused", keys = { " ", "a", "a" } },
     { name = "as, paused", keys = { " ", "a", "s" } },
@@ -42,6 +49,7 @@ local function run(index)
     if not case then
         input("A<C-6>world<Esc>")
         vim.defer_fn(function()
+            check_layout("EN")
             local line = vim.api.nvim_get_current_line()
             if line ~= "Hello мир world" or vim.bo.iminsert ~= 0 then
                 failures[#failures + 1] = "Ctrl+6 input: " .. vim.inspect(line)
@@ -68,9 +76,11 @@ end
 vim.api.nvim_create_autocmd("VimEnter", {
     once = true,
     callback = function()
+        check_layout("EN")
         -- Keep Russian input selected while testing Normal and Visual commands.
         input("iHello <C-6>vbh <Esc>")
         vim.defer_fn(function()
+            check_layout("RU")
             if vim.bo.iminsert ~= 1 or vim.api.nvim_get_current_line() ~= "Hello мир " then
                 failures[#failures + 1] = "Ctrl+6 did not enable Russian input"
             end

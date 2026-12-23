@@ -22,6 +22,14 @@ vim.opt.keymap = "russian-jcukenwin"
 vim.opt.iminsert = 0
 vim.opt.imsearch = -1
 
+-- Replace the built-in <ru> flag, keeping the rest of Neovim's statusline.
+local layout = [[%{% &buftype != '' ? '' : &iminsert == 1 ? '%#Special#RU%*' : 'EN' %}]]
+local statusline = vim.o.statusline
+if statusline == "" then
+    statusline = "%<%f %h%w%m%r%=%(%k %)%-14.(%l,%c%V%) %P"
+end
+vim.o.statusline = statusline:gsub("%%k", function() return layout end, 1)
+
 -- diagnostics
 vim.diagnostic.config({
     virtual_text = true,
@@ -40,6 +48,34 @@ for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) d
     vim.keymap.set("n", lhs, rhs, opts)
     vim.keymap.set("t", lhs, "<C-\\><C-n>" .. rhs, opts)
 end
+
+local terminal_group = vim.api.nvim_create_augroup("KittiesTerminal", { clear = true })
+vim.api.nvim_create_autocmd("TermClose", {
+    group = terminal_group,
+    callback = function(event)
+        if not vim.api.nvim_buf_is_valid(event.buf) then
+            return
+        end
+        vim.b[event.buf].terminal_closed = true
+        if vim.api.nvim_get_current_buf() == event.buf and vim.fn.mode() == "t" then
+            vim.cmd.stopinsert()
+        end
+    end,
+})
+vim.api.nvim_create_autocmd({ "TermOpen", "BufEnter", "WinEnter" }, {
+    group = terminal_group,
+    callback = function(event)
+        if vim.bo[event.buf].buftype ~= "terminal" then
+            return
+        end
+        -- TermOpen can run for a background buffer, and splits can change buffers.
+        vim.schedule(function()
+            if vim.api.nvim_get_current_buf() == event.buf and not vim.b.terminal_closed then
+                vim.cmd.startinsert()
+            end
+        end)
+    end,
+})
 
 -- shader filetypes
 vim.filetype.add({
